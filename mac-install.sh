@@ -6,7 +6,6 @@ if command -v brew >/dev/null 2>&1; then
   echo "✅ Homebrew is installed."
 else
   echo "❌ Homebrew is not installed."
-k
   echo "🛠️ Installing homebrew now..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   echo >> /Users/ajsteinhauser/.zprofile
@@ -28,6 +27,22 @@ else
   echo "❌ tmux-sessionizer is not installed."
   echo "🛠️ Installing tms now..."
   brew install tmux-sessionizer
+fi
+
+if command -v gh >/dev/null 2>&1; then
+  echo "✅ gh is installed."
+else
+  echo "❌ gh is not installed."
+  echo "🛠️ Installing gh now..."
+  brew install gh
+fi
+
+if command -v delta >/dev/null 2>&1; then
+  echo "✅ delta is installed."
+else
+  echo "❌ delta is not installed."
+  echo "🛠️ Installing delta now..."
+  brew install git-delta
 fi
 
 if command -v rg >/dev/null 2>&1; then
@@ -105,41 +120,48 @@ fi
 # download powerlevel10k config files
 # check if powerline10k exists in ~/.configs/powerline10k
 
-if test -d "$HOME/.oh-my-zsh"; then 
-  echo "✅ oh-my-zsh folder exists"
+# Install oh-my-zsh first: its installer aborts if ~/.oh-my-zsh already exists
+if test -f "$HOME/.oh-my-zsh/oh-my-zsh.sh"; then
+  echo "✅ oh-my-zsh is installed."
 else
-  echo "❌ oh-my-zsh folder does not exists"
-  echo "🛠️ creating oh-my-zsh folder"
-  mkdir "$HOME/.oh-my-zsh"
+  echo "🛠️ Installing oh-my-zsh now..."
+  RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
 fi
 
-if command -v powerlevel10k >/dev/null 2>&1; then
+P10K_DIR="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
+if test -d "$P10K_DIR"; then
   echo "✅ powerlevel10k is installed."
 else
-  echo "❌ powerlevel10k is not installed."
   echo "🛠️ Installing powerlevel10k now..."
-  git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
+  git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$P10K_DIR"
 fi
 
-
-
-
-echo "🛠️ insalling oh-my-zsh"
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+# Symlink $2 -> $1, backing up any real file already at $2
+link() {
+  if [ -e "$2" ] && [ ! -L "$2" ]; then
+    echo "📦 backing up $2 to $2.bak"
+    mv "$2" "$2.bak"
+  fi
+  mkdir -p "$(dirname "$2")"
+  ln -sfn "$1" "$2"
+}
 
 # Linkers
 echo "🛠️ linking neovim config"
-ln -s "$HOME/.dotfiles/nvim" "$HOME/.config/nvim"
+link "$HOME/.dotfiles/nvim" "$HOME/.config/nvim"
 
-echo "🛠️ linking gitconfig config"
-ln -s "$HOME/.dotfiles/.gitconfig" "$HOME/.gitconfig"
+echo "🛠️ configuring git for this machine"
+./install-helpers-scripts/shared/setup-git.sh
 
 echo "🛠️ linking .zshrc config"
-ln -s "$HOME/.dotfiles/.zshrc" "$HOME/.zshrc"
+link "$HOME/.dotfiles/.zshrc" "$HOME/.zshrc"
 
 echo "🛠️ linking tmux config"
-ln -s "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf"
-ln -s "$HOME/.dotfiles/.tmux" "$HOME/.tmux"
+link "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf"
+link "$HOME/.dotfiles/.tmux" "$HOME/.tmux"
+
+echo "🛠️ linking tms config"
+link "$HOME/.dotfiles/tms/config.toml" "$HOME/Library/Application Support/tms/config.toml"
 
 
 echo "🛠️ Getting latest tmux plugin manager"

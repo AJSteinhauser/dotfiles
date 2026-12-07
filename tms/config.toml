@@ -1,0 +1,17 @@
+display_full_path = false
+search_submodules = false
+recursive_submodules = false
+switch_filter_unknown = false
+session_sort_order = "LastAttached"
+vcs_providers = ["git"]
+# Directory names skipped anywhere in the tree
+excluded_dirs = [
+  "Library", ".Trash", ".cache", ".local", ".nvm", ".npm", ".cargo",
+  ".oh-my-zsh", ".tmux", ".claude", ".ssh", ".zsh_sessions",
+  "node_modules", "target", "dist", "build", ".venv", "venv",
+  "Movies", "Music", "Pictures", "Public", "Applications",
+]
+
+[[search_dirs]]
+path = "~"
+depth = 4

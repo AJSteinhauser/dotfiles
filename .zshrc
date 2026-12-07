@@ -47,3 +47,9 @@ if [ -f '/Users/ajsteinhauser/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/a
 
 # The next line enables shell command completion for gcloud.
 if [ -f '/Users/ajsteinhauser/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/ajsteinhauser/google-cloud-sdk/completion.zsh.inc'; fi
+
+export PATH="$HOME/.local/bin:$PATH"
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
