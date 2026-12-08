@@ -94,6 +94,28 @@ else
   brew install --cask ghostty
 fi
 
+if test -d "/Applications/Google Chrome.app"; then
+  echo "✅ chrome is installed."
+else
+  echo "❌ chrome is not installed."
+  echo "🛠️ Installing chrome now..."
+  brew install --cask google-chrome
+fi
+
+# Uses macOS's own NSWorkspace API via JavaScript for Automation (no extra tools)
+current_browser=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL($.NSURL.URLWithString("https://example.com")).path.js' 2>/dev/null)
+if [ "$current_browser" = "/Applications/Google Chrome.app" ]; then
+  echo "✅ chrome is the default browser."
+else
+  echo "🛠️ Setting chrome as the default browser (confirm in the macOS prompt)..."
+  osascript -l JavaScript -e 'ObjC.import("AppKit")
+    var ws = $.NSWorkspace.sharedWorkspace
+    var app = $.NSURL.fileURLWithPath("/Applications/Google Chrome.app")
+    ws.setDefaultApplicationAtURLToOpenURLsWithSchemeCompletionHandler(app, "http", null)
+    ws.setDefaultApplicationAtURLToOpenURLsWithSchemeCompletionHandler(app, "https", null)
+    delay(1)' >/dev/null
+fi
+
 if command -v lazygit >/dev/null 2>&1; then
   echo "✅ lazygit is installed."
 else
@@ -203,14 +225,39 @@ echo "🛠️ enabling dock auto-hide"
 defaults write com.apple.dock autohide -bool true
 killall Dock
 
+echo "🛠️ speeding up key repeat (takes effect after logging out)"
+# Fastest values reachable from System Settings > Keyboard are 2 and 15
+defaults write NSGlobalDomain KeyRepeat -int 2
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+# Hold a key to repeat it instead of showing the accent menu
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+
+echo "🛠️ showing battery percentage in the menu bar"
+defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
+killall ControlCenter 2>/dev/null || true
+
+echo "🛠️ configuring finder"
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+defaults write com.apple.finder AppleShowAllFiles -bool true
+defaults write com.apple.finder ShowPathbar -bool true
+# List view by default
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+killall Finder
+
 echo "🛠️ Getting latest tmux plugin manager"
-rm -rf $HOME/.tmux/plugins/tpm
+rm -rf "$HOME/.tmux/plugins/tpm"
 git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
 
-rm -rf $HOME/.config/tmux/plugins/catppuccin
-mkdir -p "$HOME/.config/tmux/plugins/catppuccin"
-git clone -b v2.1.2 https://github.com/catppuccin/tmux.git "$HOME/.config/tmux/plugins/catppuccin/tmux"
+# Old manual catppuccin install location; tpm now manages it in ~/.tmux/plugins
+rm -rf "$HOME/.config/tmux/plugins/catppuccin"
 
-tmux new-session -s tmp "tmux source '$HOME/.tmux.conf' &&  ~/.tmux/plugins/tpm/bin/install_plugins && exit"
+echo "🛠️ Installing tmux plugins"
+# install_plugins reads TMUX_PLUGIN_MANAGER_PATH from a running server, so keep
+# one alive (a detached session loads ~/.tmux.conf, which runs tpm and sets it)
+tmux new-session -d -s __tpm_install
+"$HOME/.tmux/plugins/tpm/bin/install_plugins"
+tmux kill-session -t __tpm_install 2>/dev/null || true
+# If other sessions are running, reload so the new plugins apply right away
+tmux source-file "$HOME/.tmux.conf" 2>/dev/null || true
 
 exit
