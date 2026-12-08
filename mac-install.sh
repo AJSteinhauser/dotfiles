@@ -8,8 +8,8 @@ else
   echo "❌ Homebrew is not installed."
   echo "🛠️ Installing homebrew now..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  echo >> /Users/ajsteinhauser/.zprofile
-  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> /Users/ajsteinhauser/.zprofile
+  echo >> "$HOME/.zprofile"
+  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
@@ -86,7 +86,7 @@ else
   mkdir "$HOME/.config"
 fi
 
-if command -v ghostty >/dev/null 2>&1; then
+if test -d "/Applications/Ghostty.app"; then
   echo "✅ ghostty is installed."
 else
   echo "❌ ghostty is not installed."
@@ -163,6 +163,17 @@ link "$HOME/.dotfiles/.tmux" "$HOME/.tmux"
 echo "🛠️ linking tms config"
 link "$HOME/.dotfiles/tms/config.toml" "$HOME/Library/Application Support/tms/config.toml"
 
+
+# macOS system settings
+echo "🛠️ mapping caps lock to escape"
+# Same as System Settings > Keyboard > Modifier Keys, for the built-in keyboard
+defaults -currentHost write -g com.apple.keyboard.modifiermapping.0-0-0 -array \
+  '<dict><key>HIDKeyboardModifierMappingSrc</key><integer>30064771129</integer><key>HIDKeyboardModifierMappingDst</key><integer>30064771113</integer></dict>'
+
+echo "🛠️ disabling natural scrolling"
+defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
+# Apply without logging out (falls back to taking effect at next login)
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
 
 echo "🛠️ Getting latest tmux plugin manager"
 rm -rf $HOME/.tmux/plugins/tpm
