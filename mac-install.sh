@@ -251,16 +251,21 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
 
 echo "🛠️ setting alfred hotkey to cmd+space"
-# Alfred keeps prefs in a per-machine folder it creates on first launch
-alfred_prefs="$HOME/Library/Application Support/Alfred/prefs.json"
-if [ ! -f "$alfred_prefs" ]; then
-  open -a "Alfred 4"
-  for _ in $(seq 1 30); do [ -f "$alfred_prefs" ] && break; sleep 1; done
+# The hotkey lives in a per-Mac folder, preferences/local/<hash>. Alfred (4 and 5)
+# names it sha1(serial number + a fixed "pepper" string from its framework), so we
+# can write it before Alfred's first launch.
+alfred_support="$HOME/Library/Application Support/Alfred"
+alfred_serial=$(ioreg -rd1 -c IOPlatformExpertDevice | awk -F'"' '/IOPlatformSerialNumber/{print $4}')
+alfred_hash=$(plutil -extract localhash raw "$alfred_support/prefs.json" 2>/dev/null)
+if [ -z "$alfred_hash" ] && [ -n "$alfred_serial" ]; then
+  alfred_hash=$(printf '%s' "$alfred_serial [pepper] fixed hash for non synced settings in synched Alfred Preferences" | shasum | cut -c1-40)
 fi
-alfred_hash=$(plutil -extract localhash raw "$alfred_prefs" 2>/dev/null)
+# Follow a custom (synced) preferences folder if one is set
+alfred_prefs_dir=$(plutil -extract current raw "$alfred_support/prefs.json" 2>/dev/null)
+[ -n "$alfred_prefs_dir" ] || alfred_prefs_dir="$alfred_support/Alfred.alfredpreferences"
 if [ -n "$alfred_hash" ]; then
   osascript -e 'quit app "Alfred 4"' 2>/dev/null || true
-  hotkey_dir="$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences/preferences/local/$alfred_hash/hotkey"
+  hotkey_dir="$alfred_prefs_dir/preferences/local/$alfred_hash/hotkey"
   mkdir -p "$hotkey_dir"
   # key 49 = space, mod 1048576 = command
   cat > "$hotkey_dir/prefs.plist" <<'EOF'
@@ -282,7 +287,7 @@ if [ -n "$alfred_hash" ]; then
 EOF
   open -a "Alfred 4"
 else
-  echo "⚠️ couldn't find alfred's prefs; set the hotkey to cmd+space in Alfred Preferences"
+  echo "⚠️ couldn't work out alfred's prefs folder; set the hotkey to cmd+space in Alfred Preferences"
 fi
 
 echo "🛠️ starting alfred and rectangle at login"
