@@ -244,6 +244,55 @@ defaults write com.apple.finder ShowPathbar -bool true
 defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
 killall Finder
 
+echo "🛠️ moving spotlight to option+space"
+# 64 = Show Spotlight search; params are (char, keycode, modifiers): space, 49, option
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+  '<dict><key>enabled</key><true/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>524288</integer></array></dict></dict>'
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
+
+echo "🛠️ setting alfred hotkey to cmd+space"
+# Alfred keeps prefs in a per-machine folder it creates on first launch
+alfred_prefs="$HOME/Library/Application Support/Alfred/prefs.json"
+if [ ! -f "$alfred_prefs" ]; then
+  open -a "Alfred 4"
+  for _ in $(seq 1 30); do [ -f "$alfred_prefs" ] && break; sleep 1; done
+fi
+alfred_hash=$(plutil -extract localhash raw "$alfred_prefs" 2>/dev/null)
+if [ -n "$alfred_hash" ]; then
+  osascript -e 'quit app "Alfred 4"' 2>/dev/null || true
+  hotkey_dir="$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences/preferences/local/$alfred_hash/hotkey"
+  mkdir -p "$hotkey_dir"
+  # key 49 = space, mod 1048576 = command
+  cat > "$hotkey_dir/prefs.plist" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>default</key>
+	<dict>
+		<key>key</key>
+		<integer>49</integer>
+		<key>mod</key>
+		<integer>1048576</integer>
+		<key>string</key>
+		<string> </string>
+	</dict>
+</dict>
+</plist>
+EOF
+  open -a "Alfred 4"
+else
+  echo "⚠️ couldn't find alfred's prefs; set the hotkey to cmd+space in Alfred Preferences"
+fi
+
+echo "🛠️ starting alfred and rectangle at login"
+for app in "Alfred 4" "Rectangle"; do
+  # Remove any stale entry first (e.g. one pointing at a deleted app), then re-add
+  osascript -e "tell application \"System Events\" to delete (every login item whose name is \"$app\")" >/dev/null 2>&1 || true
+  osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"/Applications/$app.app\", hidden:true}" >/dev/null
+done
+open -a Rectangle
+
 echo "🛠️ Getting latest tmux plugin manager"
 rm -rf "$HOME/.tmux/plugins/tpm"
 git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
