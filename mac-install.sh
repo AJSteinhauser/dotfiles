@@ -94,6 +94,30 @@ else
   brew install --cask ghostty
 fi
 
+if command -v lazygit >/dev/null 2>&1; then
+  echo "✅ lazygit is installed."
+else
+  echo "❌ lazygit is not installed."
+  echo "🛠️ Installing lazygit now..."
+  brew install lazygit
+fi
+
+if test -d "/Applications/Rectangle.app"; then
+  echo "✅ rectangle is installed."
+else
+  echo "❌ rectangle is not installed."
+  echo "🛠️ Installing rectangle now..."
+  brew install --cask rectangle
+fi
+
+if test -d "/Applications/Alfred 4.app"; then
+  echo "✅ alfred 4 is installed."
+else
+  echo "❌ alfred 4 is not installed."
+  echo "🛠️ Installing alfred 4 now..."
+  brew install --cask alfred@4
+fi
+
 if command -v zsh >/dev/null 2>&1; then
   echo "✅ zsh is installed."
 else
@@ -174,6 +198,10 @@ echo "🛠️ disabling natural scrolling"
 defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
 # Apply without logging out (falls back to taking effect at next login)
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
+
+echo "🛠️ enabling dock auto-hide"
+defaults write com.apple.dock autohide -bool true
+killall Dock
 
 echo "🛠️ Getting latest tmux plugin manager"
 rm -rf $HOME/.tmux/plugins/tpm
