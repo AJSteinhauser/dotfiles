@@ -207,8 +207,20 @@ link "$HOME/.dotfiles/nvim" "$HOME/.config/nvim"
 echo "🛠️ configuring git for this machine"
 ./install-helpers-scripts/shared/setup-git.sh
 
-echo "🛠️ linking .zshrc config"
-link "$HOME/.dotfiles/.zshrc" "$HOME/.zshrc"
+# ~/.zshrc is a machine-local file (installers append to it) that sources the
+# shared, tracked config. Create it once; never overwrite it.
+ZSH_SHARED_LINE='source "$HOME/.dotfiles/zsh/shared.zsh"'
+if [ -L "$HOME/.zshrc" ] || [ ! -e "$HOME/.zshrc" ]; then
+  echo "🛠️ creating machine-local ~/.zshrc"
+  rm -f "$HOME/.zshrc"
+  cp "$HOME/.dotfiles/zsh/zshrc.template" "$HOME/.zshrc"
+elif ! grep -qxF "$ZSH_SHARED_LINE" "$HOME/.zshrc"; then
+  echo "🛠️ adding shared zsh config to the top of existing ~/.zshrc (backup at ~/.zshrc.bak)"
+  cp "$HOME/.zshrc" "$HOME/.zshrc.bak"
+  { echo "$ZSH_SHARED_LINE"; echo; cat "$HOME/.zshrc.bak"; } > "$HOME/.zshrc"
+else
+  echo "✅ ~/.zshrc loads the shared zsh config"
+fi
 
 echo "🛠️ linking tmux config"
 link "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf"

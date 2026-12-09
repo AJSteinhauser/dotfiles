@@ -1,0 +1,7 @@
+# Machine-local zsh config. This file is NOT tracked in ~/.dotfiles.
+# Shared settings live in ~/.dotfiles/zsh/shared.zsh; to give every machine a
+# change, put it there and commit it.
+source "$HOME/.dotfiles/zsh/shared.zsh"
+
+# Machine-specific settings go below. Installers (Rancher Desktop, gcloud, ...)
+# append their setup here too.
