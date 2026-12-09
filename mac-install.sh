@@ -78,6 +78,14 @@ else
   brew install neovim
 fi
 
+if command -v tree-sitter >/dev/null 2>&1; then
+  echo "✅ tree-sitter CLI is installed."
+else
+  echo "❌ tree-sitter CLI is not installed."
+  echo "🛠️ Installing tree-sitter CLI now (nvim-treesitter needs it to build parsers)..."
+  brew install tree-sitter-cli
+fi
+
 if test -d "$HOME/.config"; then 
   echo "✅ config folder exists"
 else

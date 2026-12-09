@@ -16,7 +16,7 @@ return {
             "hrsh7th/nvim-cmp",
             "j-hui/fidget.nvim",
         },
-        event = 'BufEnter',
+        event = { "BufReadPre", "BufNewFile" },
         config = function()
             require("conform").setup({
                 formatters_by_ft = {
@@ -48,24 +48,23 @@ return {
             end
 
 
+            -- Defaults for every server (mason-lspconfig v2 ignores `handlers`).
+            vim.lsp.config("*", {
+                capabilities = capabilities,
+                on_attach = on_attach,
+            })
+
             require("mason-lspconfig").setup({
                 ensure_installed = {
                     "lua_ls",
                     "basedpyright",
                     "luau_lsp",
                 },
-                handlers = {
-                    function(server_name) -- default handler (optional)
-                        if server_name == "basedpyright" then return end
-                        if server_name == "luau_lsp" then return end
-                        vim.lsp.config(server_name, {
-                            capabilities = capabilities,
-                            on_attach = on_attach
-                        })
-                        vim.lsp.enable(server_name)
-                    end,
-                }
             })
+
+            -- rust-analyzer comes from rustup (per-project toolchain), not Mason,
+            -- so mason-lspconfig never enables it.
+            vim.lsp.enable("rust_analyzer")
 
             local roblox_types = os.getenv("HOME") .. "/.cache/luau-lsp/globalTypes.d.luau"
             local luau_cmd = { "luau-lsp", "lsp" }
@@ -127,7 +126,6 @@ return {
                     end, {"i", "s"}),
                 }),
                 sources = cmp.config.sources({
-                    { name = "codeium" },
                     { name = 'nvim_lsp' },
                     { name = 'buffer' },
                 })

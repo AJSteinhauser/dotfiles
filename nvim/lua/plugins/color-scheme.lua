@@ -17,16 +17,26 @@ return {
         priority = 1000
     },
     {
+        -- `main` is the nvim 0.12-compatible rewrite; the old `master` branch is
+        -- archived and crashes the highlighter. Needs the `tree-sitter` CLI.
         "nvim-treesitter/nvim-treesitter",
+        branch = "main",
+        lazy = false,
         build = ":TSUpdate",
-        config = function () 
-            local configs = require("nvim-treesitter.configs")
+        config = function()
+            local parsers = {
+                "lua", "typescript", "javascript", "html", "css", "scss",
+                "python", "rust", "luau",
+            }
+            require("nvim-treesitter").install(parsers)
 
-            configs.setup({
-                ensure_installed = { "lua", "typescript", "javascript", "html", "css", "scss" },
-                sync_install = false,
-                highlight = { enable = true },
-                indent = { enable = true },  
+            vim.api.nvim_create_autocmd("FileType", {
+                callback = function(args)
+                    -- Only start where a parser is available.
+                    if pcall(vim.treesitter.start, args.buf) then
+                        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                    end
+                end,
             })
         end
     },
