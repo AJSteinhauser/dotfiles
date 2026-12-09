@@ -1,0 +1,4 @@
+# Ghostty config, tracked in ~/.dotfiles and linked to ~/.config/ghostty/config.ghostty.
+# Reload in Ghostty with Cmd+Shift+, ; options: https://ghostty.org/docs/config
+
+theme = Catppuccin Mocha

@@ -204,6 +204,9 @@ link() {
 echo "🛠️ linking neovim config"
 link "$HOME/.dotfiles/nvim" "$HOME/.config/nvim"
 
+echo "🛠️ linking ghostty config"
+link "$HOME/.dotfiles/ghostty/config.ghostty" "$HOME/.config/ghostty/config.ghostty"
+
 echo "🛠️ configuring git for this machine"
 ./install-helpers-scripts/shared/setup-git.sh
 

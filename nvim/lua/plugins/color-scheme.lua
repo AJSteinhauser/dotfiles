@@ -1,21 +1,33 @@
-return { 
+return {
     {
-        "rose-pine/neovim", 
-        name = "rose-pine",
-        -- config = function()
-        --     vim.cmd("colorscheme rose-pine")
-        -- end,
-        lazy = false, -- make sure we load this during startup if it is your main colorscheme
-        -- priority = 1000, -- make sure to load this before all the other start plugins
-    },
-    { 
-        'dasupradyumna/midnight.nvim',
+        "catppuccin/nvim",
+        name = "catppuccin",
         config = function()
-            vim.cmd("colorscheme midnight")
+            require("catppuccin").setup({
+                flavour = "mocha",
+                -- Auto-detection calls vim.pack, which creates an empty
+                -- site/pack/core dir that :checkhealth then warns about.
+                auto_integrations = false,
+                integrations = {
+                    cmp = true,
+                    dap = true,
+                    dap_ui = true,
+                    fidget = true,
+                    gitsigns = true,
+                    harpoon = true,
+                    lsp_trouble = true,
+                    mason = true,
+                    telescope = { enabled = true },
+                },
+            })
+            vim.cmd("colorscheme catppuccin")
         end,
-        lazy = false,
-        priority = 1000
+        lazy = false, -- make sure we load this during startup if it is your main colorscheme
+        priority = 1000, -- make sure to load this before all the other start plugins
     },
+    -- Kept installed so `:colorscheme rose-pine` / `:colorscheme midnight` still work.
+    { "rose-pine/neovim", name = "rose-pine", lazy = true },
+    { 'dasupradyumna/midnight.nvim', lazy = true },
     {
         -- `main` is the nvim 0.12-compatible rewrite; the old `master` branch is
         -- archived and crashes the highlighter. Needs the `tree-sitter` CLI.
@@ -41,9 +53,9 @@ return {
         end
     },
     {
-        "norcalli/nvim-colorizer.lua",
-        config = function()
-            require'colorizer'.setup()
-        end,
+        -- Maintained fork of norcalli/nvim-colorizer.lua (that one uses APIs nvim 0.13 removes)
+        "catgoose/nvim-colorizer.lua",
+        event = "BufReadPre",
+        opts = {},
     }
 }
