@@ -61,6 +61,14 @@ else
   brew install cloc
 fi
 
+if command -v htop >/dev/null 2>&1; then
+  echo "✅ htop is installed."
+else
+  echo "❌ htop is not installed."
+  echo "🛠️ Installing htop now..."
+  brew install htop
+fi
+
 if command -v tmux >/dev/null 2>&1; then
   echo "✅ tmux is installed."
 else
